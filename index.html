@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestion de Produits - Mila Vola</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #4cc9f0;
+      --success: #2ecc71;
+      --success-dark: #27ae60;
+      --danger: #e74c3c;
+      --danger-dark: #c0392b;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --border: #dee2e6;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e7f1 100%);
+      color: var(--dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 1.8rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+      transform: rotate(30deg);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      padding: 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.8rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .card-title i {
+      background: rgba(67, 97, 238, 0.1);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--dark);
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 42px;
+      color: var(--gray);
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 45px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+
+    button {
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+    }
+
+    #submitBtn {
+      background: var(--success);
+      color: white;
+      width: 100%;
+    }
+
+    #submitBtn:hover {
+      background: var(--success-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+    }
+
+    .product-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding: 0 0.5rem;
+    }
+
+    .product-count {
+      background: var(--primary);
+      color: white;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .product-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .product-item {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      border: 1px solid var(--border);
+    }
+
+    .product-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-image {
+      height: 180px;
+      width: 100%;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-content {
+      padding: 1.5rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+
+    .product-price {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0.5rem 0;
+    }
+
+    .product-description {
+      color: var(--gray);
+      margin-bottom: 1.2rem;
+      flex-grow: 1;
+    }
+
+    .product-actions {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .delete-btn {
+      background: var(--danger);
+      color: white;
+      padding: 0.7rem 1.2rem;
+      flex-grow: 1;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(231, 76, 60, 0.25);
+    }
+
+    .edit-btn {
+      background: var(--secondary);
+      color: white;
+      padding: 0.7rem 1.2rem;
+      flex-grow: 1;
+    }
+
+    .edit-btn:hover {
+      background: #3bb4d8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(76, 201, 240, 0.25);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--gray);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: var(--border);
+    }
+
+    .empty-state h3 {
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        margin: 1rem auto;
+      }
+      
+      .card {
+        padding: 1.5rem;
+      }
+      
+      .product-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .product-item {
+      animation: fadeIn 0.4s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Gestion des Produits</h1>
+      <p class="subtitle">Ajoutez, modifiez et supprimez vos produits en temps réel</p>
+    </header>
+    
+    <div class="card">
+      <h2 class="card-title">
+        <i class="fas fa-plus-circle"></i>
+        Ajouter un nouveau produit
+      </h2>
+      
+      <div class="form-group">
+        <label for="name">Nom du produit</label>
+        <div class="input-icon">
+          <i class="fas fa-mobile-alt"></i>
+        </div>
+        <input type="text" id="name" placeholder="Ex: Infinix Hot 10">
+      </div>
+      
+      <div class="form-group">
+        <label for="price">Prix (Ar)</label>
+        <div class="input-icon">
+          <i class="fas fa-tag"></i>
+        </div>
+        <input type="number" id="price" placeholder="Ex: 450000">
+      </div>
+      
+      <div class="form-group">
+        <label for="description">Description du produit</label>
+        <div class="input-icon">
+          <i class="fas fa-align-left"></i>
+        </div>
+        <textarea id="description" placeholder="Décrivez les caractéristiques du téléphone..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="imageFile">Image du produit</label>
+        <div class="input-icon">
+          <i class="fas fa-camera"></i>
+        </div>
+        <input type="file" id="imageFile" accept="image/*">
+      </div>
+      
+      <button id="submitBtn">
+        <i class="fas fa-plus"></i>
+        Ajouter le produit
+      </button>
+    </div>
+    
+    <div class="card">
+      <div class="product-list-header">
+        <h2 class="card-title">
+          <i class="fas fa-list"></i>
+          Liste des produits
+        </h2>
+        <div class="product-count">5 produits</div>
+      </div>
+      
+      <div id="productList" class="product-list">
+        <!-- Produit 1 -->
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1598327105666-5b89351aff97?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" 
+               alt="Infinix Hot 10" class="product-image">
+          <div class="product-content">
+            <h3 class="product-name">Infinix Hot 10</h3>
+            <div class="product-price">450 000 Ar</div>
+            <p class="product-description">Smartphone avec écran 6.78", 4GB RAM, 128GB stockage, batterie 5000mAh, double caméra 48MP.</p>
+            <div class="product-actions">
+              <button class="edit-btn">
+                <i class="fas fa-edit"></i>
+                Modifier
+              </button>
+              <button class="delete-btn">
+                <i class="fas fa-trash-alt"></i>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Produit 2 -->
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1595941069915-4ebc5197c14a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" 
+               alt="Samsung Galaxy A32" class="product-image">
+          <div class="product-content">
+            <h3 class="product-name">Samsung Galaxy A32</h3>
+            <div class="product-price">750 000 Ar</div>
+            <p class="product-description">Écran Super AMOLED 6.4", 6GB RAM, 128GB stockage, quadruple caméra 64MP, batterie 5000mAh.</p>
+            <div class="product-actions">
+              <button class="edit-btn">
+                <i class="fas fa-edit"></i>
+                Modifier
+              </button>
+              <button class="delete-btn">
+                <i class="fas fa-trash-alt"></i>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Produit 3 -->
+        <div class="product-item">
+          <img src="https://images.unsplash.com/photo-1605236453806-6ff36851218e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=500&q=80" 
+               alt="iPhone 12" class="product-image">
+          <div class="product-content">
+            <h3 class="product-name">iPhone 12</h3>
+            <div class="product-price">2 500 000 Ar</div>
+            <p class="product-description">Écran Super Retina XDR 6.1", processeur A14 Bionic, double caméra 12MP, résistant à l'eau IP68.</p>
+            <div class="product-actions">
+              <button class="edit-btn">
+                <i class="fas fa-edit"></i>
+                Modifier
+              </button>
+              <button class="delete-btn">
+                <i class="fas fa-trash-alt"></i>
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simulation d'interaction pour la démonstration
+    document.querySelectorAll('.delete-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        const productItem = this.closest('.product-item');
+        productItem.style.opacity = '0';
+        productItem.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          productItem.remove();
+          updateProductCount();
+        }, 300);
+      });
+    });
+    
+    document.getElementById('submitBtn').addEventListener('click', function() {
+      const name = document.getElementById('name').value;
+      const price = document.getElementById('price').value;
+      const description = document.getElementById('description').value;
+      
+      if(!name || !price || !description) {
+        alert('Veuillez remplir tous les champs');
+        return;
+      }
+      
+      // Simulation d'ajout de produit
+      const productList = document.getElementById('productList');
+      const newProduct = document.createElement('div');
+      newProduct.className = 'product-item';
+      newProduct.style.opacity = '0';
+      
+      const randomImageId = Math.floor(Math.random() * 1000);
+      newProduct.innerHTML = `
+        <img src="https://picsum.photos/500/300?random=${randomImageId}" 
+             alt="${name}" class="product-image">
+        <div class="product-content">
+          <h3 class="product-name">${name}</h3>
+          <div class="product-price">${Number(price).toLocaleString('fr-FR')} Ar</div>
+          <p class="product-description">${description}</p>
+          <div class="product-actions">
+            <button class="edit-btn">
+              <i class="fas fa-edit"></i>
+              Modifier
+            </button>
+            <button class="delete-btn">
+              <i class="fas fa-trash-alt"></i>
+              Supprimer
+            </button>
+          </div>
+        </div>
+      `;
+      
+      productList.prepend(newProduct);
+      
+      // Réinitialiser le formulaire
+      document.getElementById('name').value = '';
+      document.getElementById('price').value = '';
+      document.getElementById('description').value = '';
+      document.getElementById('imageFile').value = '';
+      
+      // Animation
+      setTimeout(() => {
+        newProduct.style.opacity = '1';
+        newProduct.style.transform = 'translateY(0)';
+      }, 10);
+      
+      // Ajouter l'événement de suppression
+      newProduct.querySelector('.delete-btn').addEventListener('click', function() {
+        const productItem = this.closest('.product-item');
+        productItem.style.opacity = '0';
+        productItem.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          productItem.remove();
+          updateProductCount();
+        }, 300);
+      });
+      
+      updateProductCount();
+    });
+    
+    function updateProductCount() {
+      const count = document.querySelectorAll('.product-item').length;
+      document.querySelector('.product-count').textContent = `${count} produit${count > 1 ? 's' : ''}`;
+    }
+    
+    // Initialiser le compteur
+    updateProductCount();
+  </script>
+</body>
+</html>
